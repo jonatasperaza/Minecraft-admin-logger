@@ -1,121 +1,103 @@
-# Minecraft Admin Logger Mod
+<img src="docs/logo.png" width="128" alt="AdminLogger icon">
 
-![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
-![NeoForge](https://img.shields.io/badge/Loader-NeoForge-orange)
+# AdminLogger
 
-Admin Logger e um mod para administradores de servidores Minecraft que registra acoes importantes de jogadores em arquivos de log.
+Keeps a record of what players do on your server, in plain files you can open with any text editor. Players don't need to install it.
 
-## Funcionalidades
+[Português](README.pt-BR.md)
 
-- Logs de login/logout com coordenadas
-- Registro de comandos executados com mascara para argumentos sensiveis
-- Log de mensagens do chat
-- Log de mortes
-- Log de blocos quebrados e colocados
-- Log de containers abertos e diferencas de itens ao fechar
-- Log de itens dropados e coletados
-- Log de mudancas de gamemode
-- Log de teleportes por comando, ender pearl, chorus fruit e troca de dimensao
-- Filtros por jogador, mundo/dimensao e comandos ignorados
-- Logs em formato texto ou JSON Lines (`jsonl`)
-- Indice global em `logs/adminlogger/_global/` com todos os eventos do servidor
-- Diretorio, tamanho maximo de arquivo e pastas por UUID configuraveis
-- Sistema de alertas por categoria, jogador observado ou comando observado
-- Alertas para operadores online
-- Alertas opcionais via Discord webhook
-- Estatisticas da sessao por categoria e jogador
-- Comandos `/adminlogger reload`, `/adminlogger status` e `/adminlogger stats`
-- Suporte a multiplos idiomas: ingles e portugues
-- Rotacao automatica de logs por tamanho configuravel
+![Minecraft 26.1.2 and 1.21.1](https://img.shields.io/badge/Minecraft-26.1.2_%7C_1.21.1-5aa83c)
+![NeoForge](https://img.shields.io/badge/Loader-NeoForge-c98f14)
+[![MIT license](https://img.shields.io/badge/License-MIT-6a4628)](LICENSE)
 
-## Requisitos
+**Download:** [CurseForge](https://www.curseforge.com/minecraft/mc-mods/adminlogger) · [Modrinth](https://modrinth.com/mod/adminlogger) · [GitHub Releases](https://github.com/jonatasperaza/Minecraft-admin-logger/releases)
 
-- Minecraft 1.21.1
-- NeoForge 21.1.233 ou superior
-- Java 21
+## Finding out who did it
 
-## Instalacao
+Look at a block and run `/adminlogger lookup`:
 
-1. Baixe o `.jar` mais recente na aba [Releases](https://github.com/jonatasperaza/Minecraft-admin-logger/releases).
-2. Coloque o arquivo na pasta `mods` do seu servidor NeoForge.
-3. Reinicie o servidor.
-
-## Configuracao
-
-Edite o arquivo `adminlogger-common.toml`, gerado na primeira execucao:
-
-```toml
-[general]
-language = "pt_br"
-logDirectory = "logs/adminlogger"
-maxLogSizeMb = 5
-logFormat = "text"
-logGlobalIndex = true
-useUuidFolders = false
-includePlayerUuid = false
-logChat = true
-logCommands = true
-logInventory = false
-logBlocks = true
-logContainers = true
-logItems = true
-logGameMode = true
-logTeleports = true
-ignoredPlayers = []
-ignoredWorlds = []
-ignoredCommands = ["login", "register", "l", "reg"]
-enableAlerts = false
-alertEventTypes = ["commands", "containers"]
-watchedPlayers = []
-watchedCommands = ["op", "deop", "ban", "pardon", "kick", "stop", "reload", "gamemode", "tp", "teleport"]
-broadcastAlertsToOps = true
-writeAlertLog = true
-discordWebhookEnabled = false
-discordWebhookUrl = ""
-discordWebhookUsername = "Admin Logger"
-maskSensitiveCommands = true
-sensitiveCommandTerms = ["password", "passwd", "senha", "token", "secret", "key", "apikey", "api_key", "webhook"]
+```
+2026-12-30 22:35:59 [Steve] opened minecraft:chest at world:minecraft:overworld x:0 y:100 z:0
+2026-12-30 22:35:59 [Steve] added 5x minecraft:diamond to minecraft:chest at world:minecraft:overworld x:0 y:100 z:0
 ```
 
-Os logs por jogador sao salvos em `logs/adminlogger/<jogador>/` por padrao. Se `useUuidFolders = true`, os logs passam para `logs/adminlogger/<uuid>/`.
+## What it logs
 
-Quando `logGlobalIndex = true`, todo evento tambem e escrito em `logs/adminlogger/_global/`, o que facilita auditoria rapida sem abrir pasta por pasta.
+- Commands, with passwords and tokens masked
+- Chat, joins, leaves and deaths
+- Blocks broken and placed
+- Chests and other containers: who opened them, what was added and what was taken
+- Items dropped and picked up
+- Game mode changes, teleports and dimension changes
+- Optional: the player's inventory on death and logout
 
-Use `logFormat = "jsonl"` se quiser processar os logs por ferramenta externa, dashboard ou script.
+## What it won't do
 
-Para ativar alertas, defina `enableAlerts = true`. Com `broadcastAlertsToOps = true`, operadores online recebem alertas no chat. Para enviar ao Discord, preencha `discordWebhookUrl` e ligue `discordWebhookEnabled = true`.
+- There is no rollback. It tells you what happened but doesn't undo it.
+- Some modded storage doesn't use the standard container system, and its contents are not logged.
 
-Mantenha `discordWebhookUrl` privado. Se essa URL vazar, qualquer pessoa pode enviar mensagens no canal configurado.
+## Installation
 
-## Build
+| Minecraft | Loader | Java | Latest version |
+|---|---|---|---|
+| 26.1.2 | NeoForge 26.1.2.94 or newer | 25 | 2.4.0 |
+| 1.21.1 | NeoForge 21.1.233 or newer | 21 | 2.4.0 |
+| 1.20.1 | Forge | 17 | 2.3.1, without `lookup` |
 
-```powershell
-.\gradlew.bat clean build
-```
+Put the jar in the server's `mods` folder and restart. New installs log in Portuguese: for English, set `language = "en_us"` in the config and run `/adminlogger reload`.
 
-O arquivo final fica em `build/libs/adminlogger-2.3.1.jar`.
+## Commands
 
-## Arquitetura
+For operators.
 
-O mod e organizado por responsabilidade:
+| Command | |
+|---|---|
+| `/adminlogger lookup` | Who broke, placed or opened the block you are looking at: the last 10 events from the past 7 days |
+| `/adminlogger lookup <x> <y> <z> [days]` | The same for any position, going back up to 365 days |
+| `/adminlogger status` | What is on, and the full path of the logs |
+| `/adminlogger stats` | Events this session, by category and player |
+| `/adminlogger reload` | Reads the config again |
 
-- `com.adminlogger`: ponto de entrada do mod e constantes.
-- `com.adminlogger.command`: comandos `/adminlogger`.
-- `com.adminlogger.event`: handlers de eventos NeoForge/Minecraft.
-- `com.adminlogger.logging`: escrita de logs, filtros e orquestracao de auditoria.
-- `com.adminlogger.alert`: alertas para ops e Discord webhook.
-- `com.adminlogger.container`: sessoes e diff de containers.
-- `com.adminlogger.i18n`: carregamento de idiomas.
-- `com.adminlogger.stats`: estatisticas de sessao.
-- `com.adminlogger.util`: formatacao Minecraft e helpers reutilizaveis.
+## Where the logs are
 
-## Atualizando para novas versoes
+`logs/adminlogger/<player>/` has one file per day and category. `logs/adminlogger/_global/` has everyone together.
 
-As versoes principais ficam centralizadas em `gradle.properties`:
+If you host from your own PC, for example with Essential, look inside your modpack's folder.
 
-- `minecraft_version`
-- `minecraft_version_range`
-- `neo_version`
-- `loader_version_range`
+## Configuration
 
-Para portar para uma versao mais nova, atualize esses valores usando uma versao NeoForge compativel, rode `.\gradlew.bat build` e revise principalmente os eventos usados em `AdminLogger`.
+`config/adminlogger-common.toml`. The settings people change most:
+
+| Setting | Default | |
+|---|---|---|
+| `language` | `pt_br` | `en_us` for English |
+| `logFormat` | `text` | `jsonl` writes JSON Lines, for scripts and dashboards |
+| `logInventory` | false | Record what players carry when they die or log out |
+| `logChat`, `logCommands`, `logBlocks`, `logContainers`, `logItems`, `logGameMode`, `logTeleports` | true | Turn each category on or off |
+| `maxLogSizeMb` | 5 | Size at which a log file is archived |
+| `useUuidFolders` | false | Name folders by UUID instead of player name |
+| `ignoredPlayers`, `ignoredWorlds`, `ignoredCommands` | | Leave these out of the logs |
+
+Every setting is explained inside the file.
+
+### Alerts
+
+Set `enableAlerts = true` to warn online operators when a watched player, command or category shows up. Choose them in `watchedPlayers`, `watchedCommands` and `alertEventTypes`.
+
+For Discord, fill in `discordWebhookUrl` and set `discordWebhookEnabled = true`. Keep that URL private: anyone who has it can post in your channel.
+
+## Reporting a problem
+
+Open an [issue](https://github.com/jonatasperaza/Minecraft-admin-logger/issues) with your Minecraft version, your modpack or mod list and the server's `latest.log`. Remove anything private from the log first.
+
+## Support
+
+AdminLogger is free. If it helps your server, you can [sponsor its development](https://github.com/sponsors/jonatasperaza).
+
+## Building
+
+Each Minecraft version has its own branch, named after it. Check out the one you want and run `./gradlew build`. The jar ends up in `build/libs`.
+
+## License
+
+[MIT](LICENSE)
