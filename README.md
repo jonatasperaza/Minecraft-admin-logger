@@ -92,7 +92,10 @@ Open an [issue](https://github.com/jonatasperaza/Minecraft-admin-logger/issues) 
 
 ## Support
 
-AdminLogger is free. If it helps your server, you can [sponsor its development](https://github.com/sponsors/jonatasperaza) or [buy me a coffee](https://buymeacoffee.com/jonatasperaza).
+AdminLogger is free. If it helps your server, you can support its development:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/jonatasperaza)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/jonatasperaza)
 
 ## Building
 
