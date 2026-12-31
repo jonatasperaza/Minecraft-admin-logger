@@ -4,8 +4,10 @@ import com.adminlogger.config.AdminLoggerConfig;
 import com.adminlogger.i18n.LanguageService;
 import com.adminlogger.logging.AuditLogService;
 import com.adminlogger.util.CollectionFilters;
+import com.adminlogger.util.MinecraftCompat;
 import com.adminlogger.util.MinecraftFormatters;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
@@ -22,6 +24,7 @@ import java.time.Duration;
 
 public class AlertService {
     private static final Gson GSON = new Gson();
+    private static final int DISCORD_CONTENT_LIMIT = 2000;
     private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
@@ -64,16 +67,20 @@ public class AlertService {
     }
 
     private void broadcastAlertToOps(Player player, String alertMessage) {
-        var server = player.getServer();
+        var server = player.level().getServer();
         if (server == null) {
             return;
         }
 
         for (ServerPlayer onlinePlayer : server.getPlayerList().getPlayers()) {
-            if (server.getPlayerList().isOp(onlinePlayer.getGameProfile())) {
+            if (MinecraftCompat.isOperator(server, onlinePlayer)) {
                 onlinePlayer.sendSystemMessage(Component.literal(alertMessage));
             }
         }
+    }
+
+    private static String truncate(String message) {
+        return message.length() <= DISCORD_CONTENT_LIMIT ? message : message.substring(0, DISCORD_CONTENT_LIMIT - 3) + "...";
     }
 
     private void sendDiscordAlert(String alertMessage) {
@@ -92,7 +99,11 @@ public class AlertService {
 
         JsonObject payload = new JsonObject();
         payload.addProperty("username", AdminLoggerConfig.DISCORD_WEBHOOK_USERNAME.get());
-        payload.addProperty("content", alertMessage);
+        payload.addProperty("content", truncate(alertMessage));
+        // Alerts carry player text: without this, "@everyone" in chat would ping the whole Discord server.
+        JsonObject allowedMentions = new JsonObject();
+        allowedMentions.add("parse", new JsonArray());
+        payload.add("allowed_mentions", allowedMentions);
 
         HttpRequest request = HttpRequest.newBuilder(webhookUri)
                 .timeout(Duration.ofSeconds(10))

@@ -31,5 +31,12 @@
     "stats.categories": "Top categories: %s",
     "stats.players": "Top players: %s",
     "stats.none": "none",
-    "alert.message": "[ALERT] Player=%s Category=%s Event=%s"
+    "alert.message": "[ALERT] Player=%s Category=%s Event=%s",
+    "inventory.death": "[%s] died at %s carrying: %s",
+    "inventory.logout": "[%s] logged out at %s carrying: %s",
+    "inventory.empty": "nothing",
+    "lookup.no_target": "Look at a block or use /adminlogger lookup <x> <y> <z> [days].",
+    "lookup.none": "No records at %s in the last %s day(s).",
+    "lookup.header": "Latest records at %s, last %s day(s):",
+    "lookup.failed": "Could not read the log files. See the server console."
 }

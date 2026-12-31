@@ -76,7 +76,7 @@ public class AdminLoggerConfig {
                 .define("logCommands", true);
 
         LOG_INVENTORY = BUILDER
-                .comment("Enable inventory logging")
+                .comment("Log the player's inventory (item totals) on death and logout")
                 .define("logInventory", false);
 
         LOG_BLOCKS = BUILDER

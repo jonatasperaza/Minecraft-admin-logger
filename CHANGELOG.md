@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.4.0-1.21.1
+
+### Adicionado
+
+- Comando `/adminlogger lookup [x y z] [dias]`, que mostra quem mexeu num bloco ou container. Sem coordenadas, usa o bloco para onde o jogador olha.
+- `logInventory` passa a funcionar: registra os itens do jogador na morte e na saída. A opção existia desde a 1.4, mas nada a usava.
+
+### Corrigido
+
+- Baú duplo registra as duas metades.
+- Menções como `@everyone` no texto dos jogadores não notificam ninguém no Discord.
+- Clicar num baú que não abre não afeta mais o registro do próximo container.
+
+### Melhorado
+
+- Os arquivos de log são gravados em segundo plano, fora da thread principal.
+- Build migrado de NeoGradle para ModDevGradle.
+
+### Compatibilidade
+
+- Minecraft 1.21.1.
+- NeoForge 21.1.233 ou superior.
+- Java 21.
+
 ## 2.3.1-1.21.1 - Architecture Cleanup
 
 ### Melhorado

@@ -8,7 +8,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,15 +19,20 @@ import java.util.Map;
 import java.util.UUID;
 
 public class ContainerTracker {
-    private final Map<UUID, BlockPos> pendingContainerPositions = new HashMap<>();
+    private final Map<UUID, Candidate> pendingContainerPositions = new HashMap<>();
     private final Map<UUID, ContainerSession> containerSessions = new HashMap<>();
 
+    private record Candidate(BlockPos pos, long gameTime) {
+    }
+
     public void rememberCandidate(Player player, BlockPos pos) {
-        pendingContainerPositions.put(player.getUUID(), pos.immutable());
+        pendingContainerPositions.put(player.getUUID(), new Candidate(pos.immutable(), player.level().getGameTime()));
     }
 
     public BlockPos consumePendingPosition(Player player) {
-        return pendingContainerPositions.remove(player.getUUID());
+        Candidate candidate = pendingContainerPositions.remove(player.getUUID());
+        // Menus open in the same tick as the click. An older click belongs to a block that never opened.
+        return candidate != null && candidate.gameTime() == player.level().getGameTime() ? candidate.pos() : null;
     }
 
     public void startSession(Player player, ContainerSession session) {
@@ -46,10 +53,17 @@ public class ContainerTracker {
     }
 
     public Container getContainer(LevelAccessor level, BlockPos pos) {
-        if (level instanceof Level realLevel && realLevel.getBlockEntity(pos) instanceof Container container) {
-            return container;
+        if (!(level instanceof Level realLevel) || !(realLevel.getBlockEntity(pos) instanceof Container container)) {
+            return null;
         }
-        return null;
+
+        BlockState state = realLevel.getBlockState(pos);
+        if (state.getBlock() instanceof ChestBlock chest) {
+            // The block entity holds only one half of a double chest; this returns both.
+            Container wholeChest = ChestBlock.getContainer(chest, state, realLevel, pos, true);
+            return wholeChest != null ? wholeChest : container;
+        }
+        return container;
     }
 
     public Map<String, ItemSnapshot> snapshot(Container container) {
