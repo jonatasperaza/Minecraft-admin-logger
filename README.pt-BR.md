@@ -67,7 +67,7 @@ Abra uma [issue](https://github.com/jonatasperaza/Minecraft-admin-logger/issues)
 
 ## Apoie
 
-O AdminLogger é gratuito. Se ele ajuda o seu servidor, você pode [apoiar o desenvolvimento](https://github.com/sponsors/jonatasperaza).
+O AdminLogger é gratuito. Se ele ajuda o seu servidor, você pode [apoiar o desenvolvimento](https://github.com/sponsors/jonatasperaza) ou [me pagar um café](https://buymeacoffee.com/jonatasperaza).
 
 ## Licença
 
