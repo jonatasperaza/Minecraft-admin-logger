@@ -5,6 +5,7 @@ import com.adminlogger.config.AdminLoggerConfig;
 import com.adminlogger.i18n.LanguageService;
 import com.adminlogger.logging.AuditLogService;
 import com.adminlogger.stats.StatsTracker;
+import com.adminlogger.util.MinecraftCompat;
 import com.mojang.brigadier.Command;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -20,21 +21,24 @@ public class AdminLoggerCommands {
     private final LanguageService languageService;
     private final AuditLogService logService;
     private final StatsTracker statsTracker;
+    private final LookupCommand lookupCommand;
 
     public AdminLoggerCommands(LanguageService languageService, AuditLogService logService, StatsTracker statsTracker) {
         this.languageService = languageService;
         this.logService = logService;
         this.statsTracker = statsTracker;
+        this.lookupCommand = new LookupCommand(languageService, logService);
     }
 
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(
                 Commands.literal("adminlogger")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(MinecraftCompat.requiresGameMaster())
                         .then(Commands.literal("reload").executes(context -> reloadCommand(context.getSource())))
                         .then(Commands.literal("status").executes(context -> statusCommand(context.getSource())))
                         .then(Commands.literal("stats").executes(context -> statsCommand(context.getSource())))
+                        .then(lookupCommand.build())
         );
     }
 

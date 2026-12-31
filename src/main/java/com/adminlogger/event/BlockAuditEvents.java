@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 public class BlockAuditEvents {
     private final LanguageService languageService;
@@ -19,7 +20,7 @@ public class BlockAuditEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onBlockBreak(BlockEvent.BreakEvent event) {
+    public void onBlockBreak(BreakBlockEvent event) {
         if (!AdminLoggerConfig.LOG_BLOCKS.get() || event.isCanceled() || !MinecraftFormatters.isServerSide(event.getLevel())) {
             return;
         }

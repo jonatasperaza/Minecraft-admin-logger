@@ -41,7 +41,7 @@ public class TeleportAuditEvents {
 
         String playerName = MinecraftFormatters.playerName(player);
         String from = MinecraftFormatters.entityPosition(player);
-        String to = MinecraftFormatters.position(player.level(), event.getTargetX(), event.getTargetY(), event.getTargetZ());
+        String to = MinecraftFormatters.position(event.getTargetLevel(), event.getTargetX(), event.getTargetY(), event.getTargetZ());
         auditService.log(player, languageService.message("teleport.command", playerName, from, to), "actions");
     }
 
@@ -54,19 +54,20 @@ public class TeleportAuditEvents {
         Player player = event.getPlayer();
         String playerName = MinecraftFormatters.playerName(player);
         String from = MinecraftFormatters.entityPosition(player);
-        String to = MinecraftFormatters.position(player.level(), event.getTargetX(), event.getTargetY(), event.getTargetZ());
+        String to = MinecraftFormatters.position(event.getTargetLevel(), event.getTargetX(), event.getTargetY(), event.getTargetZ());
         auditService.log(player, languageService.message("teleport.ender_pearl", playerName, from, to), "actions");
     }
 
     @SubscribeEvent
-    public void onChorusFruitTeleport(EntityTeleportEvent.ChorusFruit event) {
+    public void onItemTeleport(EntityTeleportEvent.ItemConsumption event) {
         if (!AdminLoggerConfig.LOG_TELEPORTS.get() || !(event.getEntity() instanceof Player player)) {
             return;
         }
 
         String playerName = MinecraftFormatters.playerName(player);
         String from = MinecraftFormatters.entityPosition(player);
-        String to = MinecraftFormatters.position(player.level(), event.getTargetX(), event.getTargetY(), event.getTargetZ());
-        auditService.log(player, languageService.message("teleport.chorus", playerName, from, to), "actions");
+        String to = MinecraftFormatters.position(event.getTargetLevel(), event.getTargetX(), event.getTargetY(), event.getTargetZ());
+        String item = MinecraftFormatters.itemName(event.getConsumedItem(), 1);
+        auditService.log(player, languageService.message("teleport.item", playerName, from, to, item), "actions");
     }
 }

@@ -1,6 +1,6 @@
 # Minecraft Admin Logger Mod
 
-![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
+![Minecraft 26.1.2](https://img.shields.io/badge/Minecraft-26.1.2-brightgreen)
 ![NeoForge](https://img.shields.io/badge/Loader-NeoForge-orange)
 
 Admin Logger e um mod para administradores de servidores Minecraft que registra acoes importantes de jogadores em arquivos de log.
@@ -24,15 +24,17 @@ Admin Logger e um mod para administradores de servidores Minecraft que registra 
 - Alertas para operadores online
 - Alertas opcionais via Discord webhook
 - Estatisticas da sessao por categoria e jogador
+- Log opcional do inventário na morte e na saída do jogador (`logInventory`)
+- `/adminlogger lookup [x y z] [dias]`: mostra quem mexeu no bloco ou container
 - Comandos `/adminlogger reload`, `/adminlogger status` e `/adminlogger stats`
 - Suporte a multiplos idiomas: ingles e portugues
 - Rotacao automatica de logs por tamanho configuravel
 
 ## Requisitos
 
-- Minecraft 1.21.1
-- NeoForge 21.1.233 ou superior
-- Java 21
+- Minecraft 26.1.2
+- NeoForge 26.1.2.94 ou superior
+- Java 25
 
 ## Instalacao
 
@@ -93,7 +95,7 @@ Mantenha `discordWebhookUrl` privado. Se essa URL vazar, qualquer pessoa pode en
 .\gradlew.bat clean build
 ```
 
-O arquivo final fica em `build/libs/adminlogger-2.3.1.jar`.
+O arquivo final fica em `build/libs/adminlogger-2.4.0.jar`.
 
 ## Arquitetura
 

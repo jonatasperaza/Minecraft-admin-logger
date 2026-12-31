@@ -10,24 +10,30 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 public class AuditLogService {
     private static final Gson GSON = new Gson();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
-    private static final SimpleDateFormat TIME_FORMAT = new SimpleDateFormat("HH:mm:ss");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT);
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
+    private static final Set<String> POSITION_TYPES = Set.of("blocks", "containers");
+    private static final long FLUSH_TIMEOUT_SECONDS = 10;
 
     private final StatsTracker statsTracker;
+    private final AsyncLogWriter writer = new AsyncLogWriter((path, error) -> LOGGER.error("Failed to write {}", path, error));
 
     public AuditLogService(StatsTracker statsTracker) {
         this.statsTracker = statsTracker;
@@ -55,45 +61,34 @@ public class AuditLogService {
     }
 
     public void writeEvent(String playerName, UUID playerUuid, String action, String type) {
-        try {
-            createPlayerDirectory(playerName, playerUuid);
-            String date = DATE_FORMAT.format(new Date());
-            String time = TIME_FORMAT.format(new Date());
-            String fileName = date + "-" + type + logFileExtension();
-            String logLine = formatLogLine(date, time, playerName, playerUuid, action, type);
+        LocalDateTime now = LocalDateTime.now();
+        String date = DATE_FORMAT.format(now);
+        String fileName = date + "-" + type + logFileExtension();
+        String logLine = formatLogLine(date, TIME_FORMAT.format(now), playerName, playerUuid, action, type);
+        long maxBytes = AdminLoggerConfig.MAX_LOG_SIZE_MB.get() * 1024L * 1024L;
 
-            writeLogLine(playerDirectory(playerName, playerUuid).resolve(fileName), logLine);
+        writer.append(playerDirectory(playerName, playerUuid).resolve(fileName), logLine, maxBytes);
+        if (AdminLoggerConfig.LOG_GLOBAL_INDEX.get()) {
+            writer.append(logDirectory().resolve("_global").resolve(fileName), logLine, maxBytes);
+        }
 
-            if (AdminLoggerConfig.LOG_GLOBAL_INDEX.get()) {
-                writeLogLine(logDirectory().resolve("_global").resolve(fileName), logLine);
-            }
+        statsTracker.record(playerName, type);
+    }
 
-            statsTracker.record(playerName, type);
-        } catch (IOException e) {
-            LOGGER.error("Failed to log event", e);
+    public CompletableFuture<List<LogSearch.Match>> findByPosition(Collection<String> positions, int days, int limit) {
+        Path directory = logDirectory();
+        LocalDate since = LocalDate.now().minusDays(days - 1L);
+        return writer.submit(() -> LogSearch.findByPosition(directory, positions, POSITION_TYPES, since, limit));
+    }
+
+    public void flush() {
+        if (!writer.flush(FLUSH_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+            LOGGER.warn("Some Admin Logger entries were still pending when the server stopped.");
         }
     }
 
     public Path logDirectory() {
         return Path.of(AdminLoggerConfig.LOG_DIRECTORY.get().trim());
-    }
-
-    private void createPlayerDirectory(String playerName, UUID playerUuid) throws IOException {
-        Files.createDirectories(playerDirectory(playerName, playerUuid));
-    }
-
-    private void writeLogLine(Path logPath, String logLine) throws IOException {
-        Files.createDirectories(logPath.getParent());
-        manageLogSize(logPath);
-
-        try (BufferedWriter writer = Files.newBufferedWriter(
-                logPath,
-                StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND
-        )) {
-            writer.write(logLine);
-        }
     }
 
     private String formatLogLine(String date, String time, String playerName, UUID playerUuid, String action, String type) {
@@ -110,16 +105,6 @@ public class AuditLogService {
 
         String uuidPart = AdminLoggerConfig.INCLUDE_PLAYER_UUID.get() ? " [uuid:" + playerUuid + "]" : "";
         return String.format("[%s] [%s]%s %s%n", time, type, uuidPart, action);
-    }
-
-    private void manageLogSize(Path logPath) throws IOException {
-        if (Files.exists(logPath) && Files.size(logPath) > AdminLoggerConfig.MAX_LOG_SIZE_MB.get() * 1024L * 1024L) {
-            String archiveName = logPath.getFileName().toString().replace(
-                    logFileExtension(),
-                    "-archived-" + System.currentTimeMillis() + logFileExtension()
-            );
-            Files.move(logPath, logPath.resolveSibling(archiveName), StandardCopyOption.REPLACE_EXISTING);
-        }
     }
 
     private Path playerDirectory(String playerName, UUID playerUuid) {

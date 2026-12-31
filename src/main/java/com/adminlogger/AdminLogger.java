@@ -6,6 +6,7 @@ import com.adminlogger.config.AdminLoggerConfig;
 import com.adminlogger.container.ContainerTracker;
 import com.adminlogger.event.BlockAuditEvents;
 import com.adminlogger.event.ContainerAuditEvents;
+import com.adminlogger.event.InventoryAuditEvents;
 import com.adminlogger.event.ItemAuditEvents;
 import com.adminlogger.event.PlayerAuditEvents;
 import com.adminlogger.event.TeleportAuditEvents;
@@ -20,6 +21,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.slf4j.Logger;
 
 @Mod(AdminLoggerConstants.MOD_ID)
@@ -37,6 +39,7 @@ public class AdminLogger {
     private final BlockAuditEvents blockEvents = new BlockAuditEvents(languageService, auditService);
     private final ContainerAuditEvents containerEvents = new ContainerAuditEvents(languageService, auditService, containerTracker);
     private final ItemAuditEvents itemEvents = new ItemAuditEvents(languageService, auditService);
+    private final InventoryAuditEvents inventoryEvents = new InventoryAuditEvents(languageService, auditService);
     private final TeleportAuditEvents teleportEvents = new TeleportAuditEvents(languageService, auditService);
 
     public AdminLogger(IEventBus modEventBus, ModContainer modContainer) {
@@ -49,9 +52,15 @@ public class AdminLogger {
         NeoForge.EVENT_BUS.register(blockEvents);
         NeoForge.EVENT_BUS.register(containerEvents);
         NeoForge.EVENT_BUS.register(itemEvents);
+        NeoForge.EVENT_BUS.register(inventoryEvents);
         NeoForge.EVENT_BUS.register(teleportEvents);
+        NeoForge.EVENT_BUS.addListener(this::onServerStopped);
 
-        LOGGER.info("Admin Logger v{} for Minecraft 1.21.1 NeoForge initialized!", AdminLoggerConstants.MOD_VERSION);
+        LOGGER.info("Admin Logger v{} initialized!", AdminLoggerConstants.MOD_VERSION);
+    }
+
+    private void onServerStopped(final ServerStoppedEvent event) {
+        logService.flush();
     }
 
     private void onConfigLoad(final ModConfigEvent.Loading event) {

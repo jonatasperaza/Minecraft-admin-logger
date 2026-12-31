@@ -16,7 +16,6 @@
     "dimension.change": "[%s] mudou de dimensao de %s para %s em %s",
     "teleport.command": "[%s] teleportou de %s para %s via comando",
     "teleport.ender_pearl": "[%s] teleportou de %s para %s via ender pearl",
-    "teleport.chorus": "[%s] teleportou de %s para %s via chorus fruit",
     "reload.success": "Admin Logger recarregado com sucesso.",
     "status.header": "Status do Admin Logger:",
     "status.version": "Versao: %s",
@@ -31,5 +30,13 @@
     "stats.categories": "Top categorias: %s",
     "stats.players": "Top jogadores: %s",
     "stats.none": "nenhum",
-    "alert.message": "[ALERTA] Jogador=%s Categoria=%s Evento=%s"
+    "alert.message": "[ALERTA] Jogador=%s Categoria=%s Evento=%s",
+    "inventory.death": "[%s] morreu em %s carregando: %s",
+    "inventory.logout": "[%s] saiu em %s carregando: %s",
+    "inventory.empty": "nada",
+    "lookup.no_target": "Olhe para um bloco ou use /adminlogger lookup <x> <y> <z> [dias].",
+    "lookup.none": "Nenhum registro em %s nos últimos %s dia(s).",
+    "lookup.header": "Registros mais recentes em %s, últimos %s dia(s):",
+    "lookup.failed": "Não foi possível ler os arquivos de log. Veja o console do servidor.",
+    "teleport.item": "[%s] teleportou de %s para %s usando %s"
 }

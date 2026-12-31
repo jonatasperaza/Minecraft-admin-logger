@@ -16,7 +16,6 @@
     "dimension.change": "[%s] changed dimension from %s to %s at %s",
     "teleport.command": "[%s] teleported from %s to %s via command",
     "teleport.ender_pearl": "[%s] teleported from %s to %s via ender pearl",
-    "teleport.chorus": "[%s] teleported from %s to %s via chorus fruit",
     "reload.success": "Admin Logger reloaded successfully.",
     "status.header": "Admin Logger status:",
     "status.version": "Version: %s",
@@ -31,5 +30,13 @@
     "stats.categories": "Top categories: %s",
     "stats.players": "Top players: %s",
     "stats.none": "none",
-    "alert.message": "[ALERT] Player=%s Category=%s Event=%s"
+    "alert.message": "[ALERT] Player=%s Category=%s Event=%s",
+    "inventory.death": "[%s] died at %s carrying: %s",
+    "inventory.logout": "[%s] logged out at %s carrying: %s",
+    "inventory.empty": "nothing",
+    "lookup.no_target": "Look at a block or use /adminlogger lookup <x> <y> <z> [days].",
+    "lookup.none": "No records at %s in the last %s day(s).",
+    "lookup.header": "Latest records at %s, last %s day(s):",
+    "lookup.failed": "Could not read the log files. See the server console.",
+    "teleport.item": "[%s] teleported from %s to %s using %s"
 }

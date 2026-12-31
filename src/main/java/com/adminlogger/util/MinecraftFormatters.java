@@ -7,10 +7,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 public final class MinecraftFormatters {
     private MinecraftFormatters() {
@@ -32,15 +36,29 @@ public final class MinecraftFormatters {
         return count + "x " + BuiltInRegistries.ITEM.getKey(stack.getItem());
     }
 
+    /** Item totals sorted by id, for example "3x minecraft:diamond, 64x minecraft:dirt". */
+    public static String itemTotals(Container container) {
+        Map<String, Integer> totals = new TreeMap<>();
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            ItemStack stack = container.getItem(slot);
+            if (!stack.isEmpty()) {
+                totals.merge(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getCount(), Integer::sum);
+            }
+        }
+        return totals.entrySet().stream()
+                .map(entry -> entry.getValue() + "x " + entry.getKey())
+                .collect(Collectors.joining(", "));
+    }
+
     public static String worldName(LevelAccessor level) {
         if (level instanceof Level realLevel) {
-            return realLevel.dimension().location().toString();
+            return MinecraftCompat.id(realLevel.dimension());
         }
         return "unknown";
     }
 
     public static String dimensionName(ResourceKey<Level> dimension) {
-        return dimension.location().toString();
+        return MinecraftCompat.id(dimension);
     }
 
     public static String blockPosition(LevelAccessor level, BlockPos pos) {
@@ -56,6 +74,6 @@ public final class MinecraftFormatters {
     }
 
     public static boolean isServerSide(LevelAccessor level) {
-        return !(level instanceof Level realLevel) || !realLevel.isClientSide;
+        return !(level instanceof Level realLevel) || !realLevel.isClientSide();
     }
 }
